@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Time Calculator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      body {
+        background: #f4f4f4;
+        padding: 40px;
+      }
+
+      .container {
+        max-width: 700px;
+        margin: auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+      }
+
+      h2 {
+        margin-bottom: 20px;
+      }
+
+      textarea {
+        width: 100%;
+        height: 300px;
+        padding: 15px;
+        font-size: 16px;
+        resize: vertical;
+      }
+
+      button {
+        margin-top: 20px;
+        padding: 12px 30px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        background: #4f46e5;
+        color: #fff;
+        border-radius: 8px;
+      }
+
+      .result {
+        margin-top: 25px;
+        background: #f8f8f8;
+        padding: 20px;
+        border-radius: 10px;
+      }
+
+      .result p {
+        margin: 10px 0;
+        font-size: 18px;
+      }
+
+      strong {
+        color: #4f46e5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Time Calculator</h2>
+      <textarea id="input" placeholder="Paste your time here...
+
+40mins
+15mins
+3.5hrs
+30 mins
+50 mins
+2.10 hrs"></textarea>
+      <button onclick="calculate()">Pug Pug Pug</button>
+      <div class="result">
+        <p>
+          <strong>Total Worked:</strong>
+          <span id="worked">0 hrs 0 mins</span>
+        </p>
+        <p>
+          <strong>Remaining:</strong>
+          <span id="remaining">8 hrs 0 mins</span>
+        </p>
+      </div>
+    </div>
+    <script>
+      function calculate() {
+        const text = document.getElementById("input").value.toLowerCase();
+        const lines = text.split(/\n+/);
+        let totalMinutes = 0;
+        lines.forEach(line => {
+          line = line.trim();
+          if (line === "") return;
+          // Minutes
+          if (line.includes("min")) {
+            const num = parseFloat(line.replace(/[^\d.]/g, ""));
+            if (!isNaN(num)) totalMinutes += num;
+          }
+          // Hours
+          else if (line.includes("hr")) {
+            const value = line.replace(/[^\d.]/g, "");
+            if (value.includes(".")) {
+              let parts = value.split(".");
+              let hrs = parseInt(parts[0]) || 0;
+              let minsPart = parts[1];
+              let mins = 0;
+              if (minsPart.length == 1) {
+                // 3.5 => 3hr 30min
+                mins = parseInt(minsPart) * 6;
+              } else {
+                // 2.10 => 2hr 10min
+                mins = parseInt(minsPart);
+              }
+              totalMinutes += hrs * 60 + mins;
+            } else {
+              totalMinutes += parseInt(value) * 60;
+            }
+          }
+        });
+        const workedH = Math.floor(totalMinutes / 60);
+        const workedM = totalMinutes % 60;
+        const target = 480;
+        let remain = target - totalMinutes;
+        if (remain < 0) remain = 0;
+        const remainH = Math.floor(remain / 60);
+        const remainM = remain % 60;
+        document.getElementById("worked").innerHTML = workedH + " hrs " + workedM + " mins";
+        document.getElementById("remaining").innerHTML = remainH + " hrs " + remainM + " mins";
+      }
+    </script>
+  </body>
+</html>
